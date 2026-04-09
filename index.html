@@ -33,17 +33,18 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-sky-50 text-slate-800 font-sans flex flex-col items-center py-8 px-4">
+<body class="min-h-screen bg-sky-50 text-slate-800 font-sans flex flex-col items-center py-6 md:py-8 px-4">
 
     <!-- Header & Settings -->
-    <div class="max-w-4xl w-full bg-white rounded-2xl shadow-sm border border-sky-100 p-6 mb-6">
+    <!-- 【修正】擴充寬度為 max-w-6xl 讓 iPad/電腦版顯示更寬敞 -->
+    <div class="max-w-6xl w-full bg-white rounded-2xl shadow-sm border border-sky-100 p-4 md:p-6 mb-6">
         <div class="flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3 text-sky-600">
                 <i data-lucide="scale" class="w-8 h-8 stroke-[2.5]"></i>
                 <h1 class="text-2xl font-extrabold tracking-tight">天秤解方程</h1>
             </div>
             
-            <div class="flex flex-wrap gap-3 items-center">
+            <div class="flex flex-wrap gap-3 items-center justify-center">
                 <select id="settings-type" class="bg-sky-50 border border-sky-200 text-sky-800 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-sky-400">
                     <option value="integer">整數方程 (含括號)</option>
                     <option value="decimal">小數方程</option>
@@ -66,16 +67,17 @@
         </div>
     </div>
 
-    <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- 【修正】擴充寬度為 max-w-6xl -->
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         <!-- Main Play Area -->
         <div class="lg:col-span-2 space-y-6">
             
             <!-- Visual Scale Container -->
-            <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-8 flex flex-col items-center relative overflow-hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 md:p-8 flex flex-col items-center relative overflow-hidden">
                 
                 <!-- Status Message -->
-                <div id="status-message" class="h-10 mb-4 flex items-center justify-center w-full"></div>
+                <div id="status-message" class="h-10 mb-4 flex items-center justify-center w-full text-center"></div>
 
                 <!-- The Scale -->
                 <div class="relative w-full max-w-[420px] h-[360px] mt-8 flex justify-center mx-auto">
@@ -92,38 +94,38 @@
                         <!-- Left Pan -->
                         <div id="left-string" class="absolute left-[4%] transform -translate-x-1/2 top-1 w-0.5 h-24 bg-slate-400 origin-top transition-transform"></div>
                         <div id="left-pan" class="absolute left-[4%] top-24 transform -translate-x-1/2 transition-transform">
-                            <!-- Action Bubble -->
-                            <div id="left-pan-action" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-20 transition-all duration-500 opacity-0 translate-y-4 bg-green-50/95 px-5 py-2 rounded-full shadow-md border-[3px] border-dashed border-green-500 flex items-center justify-center gap-2 whitespace-nowrap z-50 text-green-700 text-2xl font-bold tracking-wider"></div>
+                            <!-- Action Bubble 【修正】mb-20 提升到 mb-24 確保不擋住珠子 -->
+                            <div id="left-pan-action" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-24 transition-all duration-500 opacity-0 translate-y-4 bg-green-50/95 px-5 py-2 rounded-full shadow-md border-[3px] border-dashed border-green-500 flex items-center justify-center gap-2 whitespace-nowrap z-50 text-green-700 text-xl md:text-2xl font-bold tracking-wider"></div>
                             
                             <!-- Left Pan Base -->
-                            <div class="w-32 sm:w-40 px-4 h-6 bg-slate-300 rounded-b-xl border-t-[4px] border-sky-400 flex justify-center items-center relative shadow-lg">
-                                <div id="left-pan-visuals" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-0 pb-0.5 flex justify-center items-start content-start flex-wrap-reverse gap-1 w-[220px]"></div>
+                            <div class="w-28 sm:w-36 md:w-40 px-2 sm:px-4 h-6 bg-slate-300 rounded-b-xl border-t-[4px] border-sky-400 flex justify-center items-center relative shadow-lg">
+                                <div id="left-pan-visuals" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-0 pb-0.5 flex justify-center items-start content-start flex-wrap-reverse gap-1 w-[200px] md:w-[220px]"></div>
                             </div>
                         </div>
 
                         <!-- Right Pan -->
                         <div id="right-string" class="absolute left-[96%] transform -translate-x-1/2 top-1 w-0.5 h-24 bg-slate-400 origin-top transition-transform"></div>
                         <div id="right-pan" class="absolute left-[96%] top-24 transform -translate-x-1/2 transition-transform">
-                            <!-- Action Bubble -->
-                            <div id="right-pan-action" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-20 transition-all duration-500 opacity-0 translate-y-4 bg-green-50/95 px-5 py-2 rounded-full shadow-md border-[3px] border-dashed border-green-500 flex items-center justify-center gap-2 whitespace-nowrap z-50 text-green-700 text-2xl font-bold tracking-wider"></div>
+                            <!-- Action Bubble 【修正】mb-20 提升到 mb-24 確保不擋住珠子 -->
+                            <div id="right-pan-action" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-24 transition-all duration-500 opacity-0 translate-y-4 bg-green-50/95 px-5 py-2 rounded-full shadow-md border-[3px] border-dashed border-green-500 flex items-center justify-center gap-2 whitespace-nowrap z-50 text-green-700 text-xl md:text-2xl font-bold tracking-wider"></div>
                             
                             <!-- Right Pan Base -->
-                            <div class="w-32 sm:w-40 px-4 h-6 bg-slate-300 rounded-b-xl border-t-[4px] border-sky-400 flex justify-center items-center relative shadow-lg">
-                                <div id="right-pan-visuals" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-0 pb-0.5 flex justify-center items-start content-start flex-wrap-reverse gap-1 w-[220px]"></div>
+                            <div class="w-28 sm:w-36 md:w-40 px-2 sm:px-4 h-6 bg-slate-300 rounded-b-xl border-t-[4px] border-sky-400 flex justify-center items-center relative shadow-lg">
+                                <div id="right-pan-visuals" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-0 pb-0.5 flex justify-center items-start content-start flex-wrap-reverse gap-1 w-[200px] md:w-[220px]"></div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Current Equation Display (Math Formatted) -->
-                <div id="eq-display" class="mt-8 text-3xl font-bold text-slate-700 tracking-wide bg-slate-50 px-8 py-5 rounded-xl border border-slate-100 w-full text-center flex items-center justify-center gap-4">
+                <div id="eq-display" class="mt-8 text-2xl md:text-3xl font-bold text-slate-700 tracking-wide bg-slate-50 px-4 md:px-8 py-5 rounded-xl border border-slate-100 w-full text-center flex items-center justify-center gap-2 md:gap-4 overflow-x-auto">
                     <!-- Math HTML Injected Here -->
                 </div>
 
             </div>
 
             <!-- Input Panel (Keypad) -->
-            <div id="panel-input" class="bg-white rounded-2xl shadow-sm border border-sky-100 p-6 flex flex-col hidden">
+            <div id="panel-input" class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 md:p-6 flex flex-col hidden">
                 <h2 class="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
                     <i data-lucide="keyboard" class="w-5 h-5 text-purple-500"></i> 自訂方程
                 </h2>
@@ -133,58 +135,58 @@
                 <div id="error-msg" class="text-rose-500 text-sm font-medium mb-2 hidden text-right"></div>
 
                 <div class="grid grid-cols-4 gap-2 flex-1 mb-2">
-                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="A">A</button>
-                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="%">%</button>
-                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="(">(</button>
-                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val=")">)</button>
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="A">A</button>
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="%">%</button>
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="(">(</button>
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val=")">)</button>
                     
-                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="/">/</button>
-                    <button class="kp-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="C">C</button>
-                    <button class="kp-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="DEL">⌫</button>
-                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="÷">÷</button>
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="/">/</button>
+                    <button class="kp-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="C">C</button>
+                    <button class="kp-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="DEL">⌫</button>
+                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="÷">÷</button>
                     
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="7">7</button>
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="8">8</button>
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="9">9</button>
-                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="*">×</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="7">7</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="8">8</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="9">9</button>
+                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="*">×</button>
                     
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="4">4</button>
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="5">5</button>
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="6">6</button>
-                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="-">-</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="4">4</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="5">5</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="6">6</button>
+                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="-">-</button>
                     
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="1">1</button>
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="2">2</button>
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="3">3</button>
-                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="+">+</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="1">1</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="2">2</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="3">3</button>
+                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="+">+</button>
                     
                     <!-- 帶分數間隔符號 '_' -->
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="0">0</button>
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-lg font-bold active:scale-95 shadow-sm text-center leading-none flex flex-col items-center justify-center gap-1" data-val="_">
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="0">0</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-lg font-bold active:scale-95 shadow-sm text-center leading-none flex flex-col items-center justify-center gap-1" data-val="_">
                         <span class="text-xs">間隔</span>
                         <span class="block w-4 h-0.5 bg-slate-400"></span>
                     </button>
-                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val=".">.</button>
-                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="=">=</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val=".">.</button>
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="=">=</button>
                 </div>
                 <div class="mt-2">
-                    <button id="btn-apply-custom" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 rounded-xl shadow-md transition-all active:scale-95">設定方程並自動解題</button>
+                    <button id="btn-apply-custom" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-4 rounded-xl shadow-md transition-all active:scale-95">設定方程並自動解題</button>
                 </div>
             </div>
 
             <!-- Solve Panel -->
-            <div id="panel-solve" class="bg-white rounded-2xl shadow-sm border border-sky-100 p-6 flex flex-col justify-center items-center">
+            <div id="panel-solve" class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 md:p-6 flex flex-col justify-center items-center">
                 <h2 class="text-xl font-bold text-slate-700 mb-6 flex items-center gap-2">
                     <i data-lucide="cpu" class="w-6 h-6 text-sky-500"></i> 自動解題模式
                 </h2>
                 
-                <div id="next-step-hint" class="text-center text-lg font-medium text-slate-600 mb-6 w-full bg-sky-50 py-4 rounded-xl border border-sky-100">
+                <div id="next-step-hint" class="text-center text-base md:text-lg font-medium text-slate-600 mb-6 w-full bg-sky-50 py-4 px-2 rounded-xl border border-sky-100">
                     準備開始解題...
                 </div>
 
                 <div id="chk-container" class="flex items-center justify-center gap-3 w-full bg-yellow-50 hover:bg-yellow-100 py-3 px-4 rounded-xl border border-yellow-400 cursor-pointer transition-colors mb-6" onclick="const cb = document.getElementById('chk-both-sides'); cb.checked = !cb.checked;">
-                    <input type="checkbox" id="chk-both-sides" class="w-6 h-6 rounded text-sky-500 focus:ring-sky-400 pointer-events-none">
-                    <label class="text-lg font-bold text-slate-700 pointer-events-none select-none">等量公理：兩邊同時進行相同處理</label>
+                    <input type="checkbox" id="chk-both-sides" class="w-5 h-5 rounded text-sky-500 focus:ring-sky-400 pointer-events-none">
+                    <label class="text-base md:text-lg font-bold text-slate-700 pointer-events-none select-none text-center">等量公理：兩邊同時進行相同處理</label>
                 </div>
 
                 <div class="grid grid-cols-4 gap-2 w-full">
@@ -203,7 +205,8 @@
         </div>
 
         <!-- Sidebar / History -->
-        <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-6 flex flex-col h-full max-h-[800px]">
+        <!-- 【修正】加入 min-h-[500px] 徹底解決 iPad Safari flexbox 折疊導致畫面消失的問題 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 md:p-6 flex flex-col min-h-[500px] lg:h-full lg:max-h-[850px]">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-lg font-bold text-slate-700 flex items-center gap-2">
                     解題步驟
@@ -213,7 +216,8 @@
                 </button>
             </div>
             
-            <div id="history-list" class="flex-1 overflow-y-auto pr-2 space-y-4 pb-10">
+            <!-- 【修正】加入 min-h-[300px] 保底，防止內部滾動區塊被壓縮為 0 -->
+            <div id="history-list" class="flex-1 overflow-y-auto pr-2 space-y-4 pb-10 min-h-[300px]">
                 <!-- History items injected via JS -->
             </div>
         </div>
@@ -384,7 +388,6 @@
 
             let innerHTML = '';
             if (x.n !== 0) {
-                // 【新增】: 判斷是否為 A ÷ 數值
                 if (x.displayOp === 'div' && c.n === 0 && m.n === 1 && m.d === 1) {
                     let divStr = formatFractionHTML(x.displayDivisor, false, false);
                     let signHTML = x.n < 0 ? '<span class="mr-1">-</span>' : '';
@@ -413,56 +416,56 @@
             if (opType === 'div_frac_step') {
                 return `
                     <div class="flex flex-col items-center gap-4 w-full py-2">
-                        <div class="flex items-center justify-center gap-2 w-full">
-                            <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">÷ ${opValStr}</span>
+                        <div class="flex items-center justify-center gap-2 w-full flex-wrap">
+                            <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">÷ ${opValStr}</span>
                             <span>=</span>
-                            <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">${rOp(`÷ ${opValStr}`)}</span>
+                            <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`÷ ${opValStr}`)}</span>
                         </div>
                         <div class="inline-flex items-center justify-center gap-1 text-sm text-slate-500 font-bold bg-slate-200/70 rounded-full px-4 py-1 mx-auto shadow-inner">
                             <i data-lucide="arrow-down" class="w-4 h-4"></i> 轉換為乘以倒數
                         </div>
-                        <div class="flex items-center justify-center gap-2 w-full">
-                            <span class="flex items-center">${leftHTML}</span><span class="text-green-600 mx-1 font-bold flex items-center">× ${opReciprocalStr}</span>
+                        <div class="flex items-center justify-center gap-2 w-full flex-wrap">
+                            <span class="flex items-center">${leftHTML}</span><span class="text-green-600 mx-1 font-bold flex items-center whitespace-nowrap">× ${opReciprocalStr}</span>
                             <span>=</span>
-                            <span class="flex items-center">${rightHTML}</span><span class="text-green-600 mx-1 font-bold flex items-center">${rOp(`× ${opReciprocalStr}`)}</span>
+                            <span class="flex items-center">${rightHTML}</span><span class="text-green-600 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`× ${opReciprocalStr}`)}</span>
                         </div>
                     </div>`;
             } else if (opType === 'div') {
                 if (opValStr.includes('math-frac')) {
                     return `
-                        <div class="flex items-center justify-center gap-2 w-full">
-                            <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">÷ ${opValStr}</span> 
+                        <div class="flex items-center justify-center gap-2 w-full flex-wrap">
+                            <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">÷ ${opValStr}</span> 
                             <span>=</span> 
-                            <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">${rOp(`÷ ${opValStr}`)}</span>
+                            <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`÷ ${opValStr}`)}</span>
                         </div>`;
                 } else {
                     return `
-                        <div class="flex items-center justify-center gap-3 w-full">
-                            <math-frac class="text-xl"><span>${leftHTML}</span><span class="text-rose-500 font-bold">${opValStr}</span></math-frac>
+                        <div class="flex items-center justify-center gap-3 w-full flex-wrap">
+                            <math-frac class="text-xl text-slate-800"><span>${leftHTML}</span><span class="text-rose-500 font-bold">${opValStr}</span></math-frac>
                             <span>=</span>
-                            <math-frac class="text-xl"><span>${rightHTML}</span><span class="text-rose-500 font-bold">${rOp(opValStr)}</span></math-frac>
+                            <math-frac class="text-xl text-slate-800"><span>${rightHTML}</span><span class="text-rose-500 font-bold">${rOp(opValStr)}</span></math-frac>
                         </div>`;
                 }
             } else if (opType === 'mul') {
                 return `
-                    <div class="flex items-center justify-center gap-2 w-full">
-                        <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">× ${opValStr}</span> 
+                    <div class="flex items-center justify-center gap-2 w-full flex-wrap">
+                        <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">× ${opValStr}</span> 
                         <span>=</span> 
-                        <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">${rOp(`× ${opValStr}`)}</span>
+                        <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`× ${opValStr}`)}</span>
                     </div>`;
             } else if (opType === 'add') {
                 return `
-                    <div class="flex items-center justify-center gap-2 w-full">
-                        <span class="flex items-center">${leftHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">+ ${opValStr}</span> 
+                    <div class="flex items-center justify-center gap-2 w-full flex-wrap">
+                        <span class="flex items-center">${leftHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center whitespace-nowrap">+ ${opValStr}</span> 
                         <span>=</span> 
-                        <span class="flex items-center">${rightHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">${rOp(`+ ${opValStr}`)}</span>
+                        <span class="flex items-center">${rightHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`+ ${opValStr}`)}</span>
                     </div>`;
             } else if (opType === 'sub') {
                 return `
-                    <div class="flex items-center justify-center gap-2 w-full">
-                        <span class="flex items-center">${leftHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">- ${opValStr}</span> 
+                    <div class="flex items-center justify-center gap-2 w-full flex-wrap">
+                        <span class="flex items-center">${leftHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center whitespace-nowrap">- ${opValStr}</span> 
                         <span>=</span> 
-                        <span class="flex items-center">${rightHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">${rOp(`- ${opValStr}`)}</span>
+                        <span class="flex items-center">${rightHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`- ${opValStr}`)}</span>
                     </div>`;
             }
             return '';
@@ -617,7 +620,6 @@
                             let newX = fDiv(left.x, right.c);
                             let newC = fDiv(left.c, right.c);
                             
-                            // 【新增】記憶 A ÷ X 操作，讓畫面呈現為原式 A ÷ X
                             if (left.x.n === 1 && left.x.d === 1 && left.c.n === 0 && left.m.n === 1 && left.m.d === 1) {
                                 newX.displayOp = 'div';
                                 newX.displayDivisor = { ...right.c };
@@ -748,7 +750,6 @@
                         left.x = pFrac;
                         right.c = fMul(pFrac, trueX);
                     } else {
-                        // 產生 A ÷ p% = ... 題型
                         let newX = { n: 100, d: p };
                         newX.displayOp = 'div'; newX.displayDivisor = pFrac;
                         left.x = newX;
@@ -970,7 +971,6 @@
             if (left.x.n !== left.x.d || left.x.n < 0 || left.x.showAsOver100 || left.x.isDecimal || left.x.displayOp === 'div') {
                 let val = left.x;
 
-                // 【新增】如果它是 displayOp === 'div'，代表它是 A ÷ X，解法是兩邊同乘以 X
                 if (val.displayOp === 'div') {
                     let divisor = val.displayDivisor;
                     let displayHTML = formatFractionHTML(divisor, false, false);
