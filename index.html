@@ -31,12 +31,15 @@
         math-frac > span:last-child {
             padding: 0 0.2em;
         }
+        /* 動態縮放容器樣式 */
+        .auto-scale-content {
+            will-change: transform;
+        }
     </style>
 </head>
 <body class="min-h-screen bg-sky-50 text-slate-800 font-sans flex flex-col items-center py-6 md:py-8 px-4">
 
     <!-- Header & Settings -->
-    <!-- 【修正】擴充寬度為 max-w-6xl 讓 iPad/電腦版顯示更寬敞 -->
     <div class="max-w-6xl w-full bg-white rounded-2xl shadow-sm border border-sky-100 p-4 md:p-6 mb-6">
         <div class="flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3 text-sky-600">
@@ -67,8 +70,7 @@
         </div>
     </div>
 
-    <!-- 【修正】擴充寬度為 max-w-6xl -->
-    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         
         <!-- Main Play Area -->
         <div class="lg:col-span-2 space-y-6">
@@ -94,7 +96,7 @@
                         <!-- Left Pan -->
                         <div id="left-string" class="absolute left-[4%] transform -translate-x-1/2 top-1 w-0.5 h-24 bg-slate-400 origin-top transition-transform"></div>
                         <div id="left-pan" class="absolute left-[4%] top-24 transform -translate-x-1/2 transition-transform">
-                            <!-- Action Bubble 【修正】mb-20 提升到 mb-24 確保不擋住珠子 -->
+                            <!-- Action Bubble -->
                             <div id="left-pan-action" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-24 transition-all duration-500 opacity-0 translate-y-4 bg-green-50/95 px-5 py-2 rounded-full shadow-md border-[3px] border-dashed border-green-500 flex items-center justify-center gap-2 whitespace-nowrap z-50 text-green-700 text-xl md:text-2xl font-bold tracking-wider"></div>
                             
                             <!-- Left Pan Base -->
@@ -106,7 +108,7 @@
                         <!-- Right Pan -->
                         <div id="right-string" class="absolute left-[96%] transform -translate-x-1/2 top-1 w-0.5 h-24 bg-slate-400 origin-top transition-transform"></div>
                         <div id="right-pan" class="absolute left-[96%] top-24 transform -translate-x-1/2 transition-transform">
-                            <!-- Action Bubble 【修正】mb-20 提升到 mb-24 確保不擋住珠子 -->
+                            <!-- Action Bubble -->
                             <div id="right-pan-action" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-24 transition-all duration-500 opacity-0 translate-y-4 bg-green-50/95 px-5 py-2 rounded-full shadow-md border-[3px] border-dashed border-green-500 flex items-center justify-center gap-2 whitespace-nowrap z-50 text-green-700 text-xl md:text-2xl font-bold tracking-wider"></div>
                             
                             <!-- Right Pan Base -->
@@ -117,9 +119,11 @@
                     </div>
                 </div>
 
-                <!-- Current Equation Display (Math Formatted) -->
-                <div id="eq-display" class="mt-8 text-2xl md:text-3xl font-bold text-slate-700 tracking-wide bg-slate-50 px-4 md:px-8 py-5 rounded-xl border border-slate-100 w-full text-center flex items-center justify-center gap-2 md:gap-4 overflow-x-auto">
-                    <!-- Math HTML Injected Here -->
+                <!-- Current Equation Display (Math Formatted with Auto-Scale Wrapper) -->
+                <div class="mt-8 bg-slate-50 px-4 md:px-8 py-5 rounded-xl border border-slate-100 w-full flex justify-center overflow-hidden">
+                    <div id="eq-display" class="auto-scale-content text-2xl md:text-3xl font-bold text-slate-700 tracking-wide flex items-center justify-center gap-2 md:gap-4 whitespace-nowrap origin-center transition-transform duration-200">
+                        <!-- Math HTML Injected Here -->
+                    </div>
                 </div>
 
             </div>
@@ -160,7 +164,6 @@
                     <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="3">3</button>
                     <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="+">+</button>
                     
-                    <!-- 帶分數間隔符號 '_' -->
                     <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-xl font-bold active:scale-95 shadow-sm" data-val="0">0</button>
                     <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 md:py-4 text-lg font-bold active:scale-95 shadow-sm text-center leading-none flex flex-col items-center justify-center gap-1" data-val="_">
                         <span class="text-xs">間隔</span>
@@ -205,9 +208,8 @@
         </div>
 
         <!-- Sidebar / History -->
-        <!-- 【修正】加入 min-h-[500px] 徹底解決 iPad Safari flexbox 折疊導致畫面消失的問題 -->
-        <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 md:p-6 flex flex-col min-h-[500px] lg:h-full lg:max-h-[850px]">
-            <div class="flex justify-between items-center mb-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-4 md:p-6 flex flex-col w-full h-[550px] md:h-[650px] lg:h-[820px] lg:sticky lg:top-6">
+            <div class="flex justify-between items-center mb-4 shrink-0">
                 <h2 class="text-lg font-bold text-slate-700 flex items-center gap-2">
                     解題步驟
                 </h2>
@@ -216,8 +218,7 @@
                 </button>
             </div>
             
-            <!-- 【修正】加入 min-h-[300px] 保底，防止內部滾動區塊被壓縮為 0 -->
-            <div id="history-list" class="flex-1 overflow-y-auto pr-2 space-y-4 pb-10 min-h-[300px]">
+            <div id="history-list" class="flex-1 overflow-y-auto pr-2 space-y-4 pb-10 min-h-0">
                 <!-- History items injected via JS -->
             </div>
         </div>
@@ -407,66 +408,69 @@
             return innerHTML;
         };
 
+        // 【新增】將單行轉換封裝入 wrap 函式，達成自動縮放 (Auto Scale)
         const opStepHTML = (eqBefore, opType, opValStr, opReciprocalStr, mode = 'both') => {
             let leftHTML = sideToMathHTML(eqBefore.left);
             let rightHTML = sideToMathHTML(eqBefore.right);
-
             const rOp = (html) => mode === 'both' ? html : '';
+
+            // 定義自動縮放外殼
+            const wrap = (content) => `
+                <div class="w-full flex justify-center overflow-hidden">
+                    <div class="auto-scale-content flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap origin-center transition-transform duration-300">
+                        ${content}
+                    </div>
+                </div>`;
 
             if (opType === 'div_frac_step') {
                 return `
                     <div class="flex flex-col items-center gap-4 w-full py-2">
-                        <div class="flex items-center justify-center gap-2 w-full flex-wrap">
-                            <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">÷ ${opValStr}</span>
+                        ${wrap(`
+                            <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">÷ ${opValStr}</span>
                             <span>=</span>
-                            <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`÷ ${opValStr}`)}</span>
-                        </div>
-                        <div class="inline-flex items-center justify-center gap-1 text-sm text-slate-500 font-bold bg-slate-200/70 rounded-full px-4 py-1 mx-auto shadow-inner">
+                            <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">${rOp(`÷ ${opValStr}`)}</span>
+                        `)}
+                        <div class="inline-flex items-center justify-center gap-1 text-sm text-slate-500 font-bold bg-slate-200/70 rounded-full px-4 py-1 mx-auto shadow-inner whitespace-nowrap">
                             <i data-lucide="arrow-down" class="w-4 h-4"></i> 轉換為乘以倒數
                         </div>
-                        <div class="flex items-center justify-center gap-2 w-full flex-wrap">
-                            <span class="flex items-center">${leftHTML}</span><span class="text-green-600 mx-1 font-bold flex items-center whitespace-nowrap">× ${opReciprocalStr}</span>
+                        ${wrap(`
+                            <span class="flex items-center">${leftHTML}</span><span class="text-green-600 mx-1 font-bold flex items-center">× ${opReciprocalStr}</span>
                             <span>=</span>
-                            <span class="flex items-center">${rightHTML}</span><span class="text-green-600 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`× ${opReciprocalStr}`)}</span>
-                        </div>
+                            <span class="flex items-center">${rightHTML}</span><span class="text-green-600 mx-1 font-bold flex items-center">${rOp(`× ${opReciprocalStr}`)}</span>
+                        `)}
                     </div>`;
             } else if (opType === 'div') {
                 if (opValStr.includes('math-frac')) {
-                    return `
-                        <div class="flex items-center justify-center gap-2 w-full flex-wrap">
-                            <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">÷ ${opValStr}</span> 
-                            <span>=</span> 
-                            <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`÷ ${opValStr}`)}</span>
-                        </div>`;
+                    return wrap(`
+                        <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">÷ ${opValStr}</span> 
+                        <span>=</span> 
+                        <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">${rOp(`÷ ${opValStr}`)}</span>
+                    `);
                 } else {
-                    return `
-                        <div class="flex items-center justify-center gap-3 w-full flex-wrap">
-                            <math-frac class="text-xl text-slate-800"><span>${leftHTML}</span><span class="text-rose-500 font-bold">${opValStr}</span></math-frac>
-                            <span>=</span>
-                            <math-frac class="text-xl text-slate-800"><span>${rightHTML}</span><span class="text-rose-500 font-bold">${rOp(opValStr)}</span></math-frac>
-                        </div>`;
+                    return wrap(`
+                        <math-frac class="text-xl text-slate-800"><span>${leftHTML}</span><span class="text-rose-500 font-bold">${opValStr}</span></math-frac>
+                        <span>=</span>
+                        <math-frac class="text-xl text-slate-800"><span>${rightHTML}</span><span class="text-rose-500 font-bold">${rOp(opValStr)}</span></math-frac>
+                    `);
                 }
             } else if (opType === 'mul') {
-                return `
-                    <div class="flex items-center justify-center gap-2 w-full flex-wrap">
-                        <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">× ${opValStr}</span> 
-                        <span>=</span> 
-                        <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`× ${opValStr}`)}</span>
-                    </div>`;
+                return wrap(`
+                    <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">× ${opValStr}</span> 
+                    <span>=</span> 
+                    <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">${rOp(`× ${opValStr}`)}</span>
+                `);
             } else if (opType === 'add') {
-                return `
-                    <div class="flex items-center justify-center gap-2 w-full flex-wrap">
-                        <span class="flex items-center">${leftHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center whitespace-nowrap">+ ${opValStr}</span> 
-                        <span>=</span> 
-                        <span class="flex items-center">${rightHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`+ ${opValStr}`)}</span>
-                    </div>`;
+                return wrap(`
+                    <span class="flex items-center">${leftHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">+ ${opValStr}</span> 
+                    <span>=</span> 
+                    <span class="flex items-center">${rightHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">${rOp(`+ ${opValStr}`)}</span>
+                `);
             } else if (opType === 'sub') {
-                return `
-                    <div class="flex items-center justify-center gap-2 w-full flex-wrap">
-                        <span class="flex items-center">${leftHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center whitespace-nowrap">- ${opValStr}</span> 
-                        <span>=</span> 
-                        <span class="flex items-center">${rightHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center whitespace-nowrap">${rOp(`- ${opValStr}`)}</span>
-                    </div>`;
+                return wrap(`
+                    <span class="flex items-center">${leftHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">- ${opValStr}</span> 
+                    <span>=</span> 
+                    <span class="flex items-center">${rightHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">${rOp(`- ${opValStr}`)}</span>
+                `);
             }
             return '';
         };
@@ -1158,6 +1162,7 @@
             renderHistory();
             updatePanels();
             lucide.createIcons();
+            applyAutoScale();
         }
 
         function updatePanels() {
@@ -1220,13 +1225,20 @@
             let html = '';
 
             if (initialEquation) {
-                let eqStr = `<span class="flex items-center justify-center gap-2"><span class="flex items-center">${sideToMathHTML(initialEquation.left)}</span> <span class="mx-2">=</span> <span class="flex items-center">${sideToMathHTML(initialEquation.right)}</span></span>`;
+                let eqStr = `
+                    <div class="w-full flex justify-center overflow-hidden">
+                        <div class="auto-scale-content flex items-center justify-center gap-2 whitespace-nowrap origin-center">
+                            <span class="flex items-center">${sideToMathHTML(initialEquation.left)}</span> 
+                            <span class="mx-2">=</span> 
+                            <span class="flex items-center">${sideToMathHTML(initialEquation.right)}</span>
+                        </div>
+                    </div>`;
                 html += `
                 <div class="bg-sky-50 rounded-xl p-4 border border-sky-200 relative group shadow-sm mb-4">
                     <div class="text-xs font-bold text-sky-600 mb-2 flex justify-between items-center">
                         <span class="flex items-center gap-1"><i data-lucide="flag" class="w-4 h-4"></i> 原式</span>
                     </div>
-                    <div class="text-slate-800 font-bold text-center text-xl mt-2">
+                    <div class="text-slate-800 font-bold text-center text-xl mt-2 w-full">
                         ${eqStr}
                     </div>
                 </div>`;
@@ -1247,7 +1259,14 @@
                               </div>`;
                 }
                 
-                let eqAfterStr = `<span class="flex items-center justify-center gap-2"><span class="flex items-center">${sideToMathHTML(step.eqAfter.left)}</span> <span class="mx-2">=</span> <span class="flex items-center">${sideToMathHTML(step.eqAfter.right)}</span></span>`;
+                let eqAfterStr = `
+                    <div class="w-full flex justify-center overflow-hidden">
+                        <div class="auto-scale-content flex items-center justify-center gap-2 whitespace-nowrap origin-center">
+                            <span class="flex items-center">${sideToMathHTML(step.eqAfter.left)}</span> 
+                            <span class="mx-2">=</span> 
+                            <span class="flex items-center">${sideToMathHTML(step.eqAfter.right)}</span>
+                        </div>
+                    </div>`;
 
                 html += `
                 <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 relative group shadow-sm mb-4">
@@ -1255,7 +1274,7 @@
                         <span class="flex items-center gap-1">步驟 ${idx + 1}: ${step.actionText}</span>
                     </div>
                     ${opHTML}
-                    <div class="text-slate-800 font-bold text-center text-xl mt-2">
+                    <div class="text-slate-800 font-bold text-center text-xl mt-2 w-full">
                         ${eqAfterStr}
                     </div>
                 </div>`;
@@ -1265,6 +1284,24 @@
             historyList.scrollTop = historyList.scrollHeight;
             lucide.createIcons();
         }
+
+        // 【新增】動態縮放算式，確保能保持單行顯示且符合版面寬度
+        function applyAutoScale() {
+            requestAnimationFrame(() => {
+                document.querySelectorAll('.auto-scale-content').forEach(el => {
+                    el.style.transform = 'scale(1)'; // 重置比例
+                    const parentWidth = el.parentElement.clientWidth;
+                    const targetWidth = parentWidth - 16; // 預留邊距 buffer
+                    const elWidth = el.scrollWidth;
+                    
+                    if (elWidth > targetWidth && targetWidth > 0) {
+                        const scale = targetWidth / elWidth;
+                        el.style.transform = `scale(${scale})`;
+                    }
+                });
+            });
+        }
+        window.addEventListener('resize', applyAutoScale);
 
         function initGame(isManual = false) {
             if (isAnimating) return; 
