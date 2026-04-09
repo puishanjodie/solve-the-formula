@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天秤解方程</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .origin-center { transform-origin: center center; }
+        .origin-top { transform-origin: top center; }
+        .transition-transform {
+            transition-property: transform;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 700ms;
+        }
+        /* 自訂分數顯示樣式 */
+        math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.15em;
+            line-height: 1.1;
+        }
+        math-frac > span:first-child {
+            border-bottom: 2px solid currentColor;
+            padding: 0 0.2em;
+        }
+        math-frac > span:last-child {
+            padding: 0 0.2em;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-sky-50 text-slate-800 font-sans flex flex-col items-center py-8 px-4">
+
+    <!-- Header & Settings -->
+    <div class="max-w-4xl w-full bg-white rounded-2xl shadow-sm border border-sky-100 p-6 mb-6">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3 text-sky-600">
+                <i data-lucide="scale" class="w-8 h-8 stroke-[2.5]"></i>
+                <h1 class="text-2xl font-extrabold tracking-tight">天秤解方程</h1>
+            </div>
+            
+            <div class="flex flex-wrap gap-3 items-center">
+                <select id="settings-type" class="bg-sky-50 border border-sky-200 text-sky-800 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-sky-400">
+                    <option value="integer">整數方程 (含括號)</option>
+                    <option value="decimal">小數方程</option>
+                    <option value="fraction">分數方程</option>
+                    <option value="percentage">百分數方程</option>
+                </select>
+
+                <select id="settings-steps" class="bg-sky-50 border border-sky-200 text-sky-800 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-sky-400">
+                    <option value="1">一步解</option>
+                    <option value="2">兩步解</option>
+                </select>
+
+                <button id="btn-generate" class="bg-sky-500 hover:bg-sky-600 text-white px-4 py-2 rounded-lg font-medium transition-colors shadow-sm">
+                    產生新題目
+                </button>
+                <button id="btn-mode-input" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg font-medium transition-colors shadow-sm">
+                    自訂輸入
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Main Play Area -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Visual Scale Container -->
+            <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-8 flex flex-col items-center relative overflow-hidden">
+                
+                <!-- Status Message -->
+                <div id="status-message" class="h-10 mb-4 flex items-center justify-center w-full"></div>
+
+                <!-- The Scale -->
+                <div class="relative w-full max-w-[420px] h-[360px] mt-8 flex justify-center mx-auto">
+                    <!-- Base -->
+                    <div class="absolute bottom-[80px] w-0 h-0 border-l-[50px] border-l-transparent border-r-[50px] border-r-transparent border-b-[100px] border-b-slate-300 z-10"></div>
+                    <div class="absolute bottom-[80px] w-0 h-0 border-l-[40px] border-l-transparent border-r-[40px] border-r-transparent border-b-[80px] border-b-slate-400 z-20"></div>
+
+                    <!-- Fulcrum Dot -->
+                    <div class="absolute bottom-[175px] w-4 h-4 bg-slate-600 rounded-full z-30 transform -translate-x-1/2 left-1/2"></div>
+
+                    <!-- Rotating Beam Container -->
+                    <div id="beam" class="absolute bottom-[178px] w-full h-3 bg-slate-500 rounded-full z-20 transition-transform origin-center shadow-md">
+                        
+                        <!-- Left Pan -->
+                        <div id="left-string" class="absolute left-[4%] transform -translate-x-1/2 top-1 w-0.5 h-24 bg-slate-400 origin-top transition-transform"></div>
+                        <div id="left-pan" class="absolute left-[4%] top-24 transform -translate-x-1/2 transition-transform">
+                            <!-- Action Bubble -->
+                            <div id="left-pan-action" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-20 transition-all duration-500 opacity-0 translate-y-4 bg-green-50/95 px-5 py-2 rounded-full shadow-md border-[3px] border-dashed border-green-500 flex items-center justify-center gap-2 whitespace-nowrap z-50 text-green-700 text-2xl font-bold tracking-wider"></div>
+                            
+                            <!-- Left Pan Base -->
+                            <div class="w-32 sm:w-40 px-4 h-6 bg-slate-300 rounded-b-xl border-t-[4px] border-sky-400 flex justify-center items-center relative shadow-lg">
+                                <div id="left-pan-visuals" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-0 pb-0.5 flex justify-center items-start content-start flex-wrap-reverse gap-1 w-[220px]"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right Pan -->
+                        <div id="right-string" class="absolute left-[96%] transform -translate-x-1/2 top-1 w-0.5 h-24 bg-slate-400 origin-top transition-transform"></div>
+                        <div id="right-pan" class="absolute left-[96%] top-24 transform -translate-x-1/2 transition-transform">
+                            <!-- Action Bubble -->
+                            <div id="right-pan-action" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-20 transition-all duration-500 opacity-0 translate-y-4 bg-green-50/95 px-5 py-2 rounded-full shadow-md border-[3px] border-dashed border-green-500 flex items-center justify-center gap-2 whitespace-nowrap z-50 text-green-700 text-2xl font-bold tracking-wider"></div>
+                            
+                            <!-- Right Pan Base -->
+                            <div class="w-32 sm:w-40 px-4 h-6 bg-slate-300 rounded-b-xl border-t-[4px] border-sky-400 flex justify-center items-center relative shadow-lg">
+                                <div id="right-pan-visuals" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-0 pb-0.5 flex justify-center items-start content-start flex-wrap-reverse gap-1 w-[220px]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Equation Display (Math Formatted) -->
+                <div id="eq-display" class="mt-8 text-3xl font-bold text-slate-700 tracking-wide bg-slate-50 px-8 py-5 rounded-xl border border-slate-100 w-full text-center flex items-center justify-center gap-4">
+                    <!-- Math HTML Injected Here -->
+                </div>
+
+            </div>
+
+            <!-- Input Panel (Keypad) -->
+            <div id="panel-input" class="bg-white rounded-2xl shadow-sm border border-sky-100 p-6 flex flex-col hidden">
+                <h2 class="text-lg font-bold text-slate-700 mb-4 flex items-center gap-2">
+                    <i data-lucide="keyboard" class="w-5 h-5 text-purple-500"></i> 自訂方程
+                </h2>
+                <div class="bg-slate-800 text-white text-2xl font-bold rounded-xl px-4 py-3 mb-4 flex justify-end items-center tracking-wider min-h-[60px] overflow-x-auto shadow-inner">
+                    <span id="kp-display">請輸入方程...</span>
+                </div>
+                <div id="error-msg" class="text-rose-500 text-sm font-medium mb-2 hidden text-right"></div>
+
+                <div class="grid grid-cols-4 gap-2 flex-1 mb-2">
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="A">A</button>
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="%">%</button>
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="(">(</button>
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val=")">)</button>
+                    
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="/">/</button>
+                    <button class="kp-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="C">C</button>
+                    <button class="kp-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="DEL">⌫</button>
+                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="÷">÷</button>
+                    
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="7">7</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="8">8</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="9">9</button>
+                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="*">×</button>
+                    
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="4">4</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="5">5</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="6">6</button>
+                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="-">-</button>
+                    
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="1">1</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="2">2</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="3">3</button>
+                    <button class="kp-btn bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="+">+</button>
+                    
+                    <!-- 帶分數間隔符號 '_' -->
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="0">0</button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-lg font-bold active:scale-95 shadow-sm text-center leading-none flex flex-col items-center justify-center gap-1" data-val="_">
+                        <span class="text-xs">間隔</span>
+                        <span class="block w-4 h-0.5 bg-slate-400"></span>
+                    </button>
+                    <button class="kp-btn bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val=".">.</button>
+                    <button class="kp-btn bg-purple-50 hover:bg-purple-100 text-purple-600 border border-purple-200 rounded-xl py-3 text-xl font-bold active:scale-95 shadow-sm" data-val="=">=</button>
+                </div>
+                <div class="mt-2">
+                    <button id="btn-apply-custom" class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 rounded-xl shadow-md transition-all active:scale-95">設定方程並自動解題</button>
+                </div>
+            </div>
+
+            <!-- Solve Panel -->
+            <div id="panel-solve" class="bg-white rounded-2xl shadow-sm border border-sky-100 p-6 flex flex-col justify-center items-center">
+                <h2 class="text-xl font-bold text-slate-700 mb-6 flex items-center gap-2">
+                    <i data-lucide="cpu" class="w-6 h-6 text-sky-500"></i> 自動解題模式
+                </h2>
+                
+                <div id="next-step-hint" class="text-center text-lg font-medium text-slate-600 mb-6 w-full bg-sky-50 py-4 rounded-xl border border-sky-100">
+                    準備開始解題...
+                </div>
+
+                <div id="chk-container" class="flex items-center justify-center gap-3 w-full bg-yellow-50 hover:bg-yellow-100 py-3 px-4 rounded-xl border border-yellow-400 cursor-pointer transition-colors mb-6" onclick="const cb = document.getElementById('chk-both-sides'); cb.checked = !cb.checked;">
+                    <input type="checkbox" id="chk-both-sides" class="w-6 h-6 rounded text-sky-500 focus:ring-sky-400 pointer-events-none">
+                    <label class="text-lg font-bold text-slate-700 pointer-events-none select-none">等量公理：兩邊同時進行相同處理</label>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2 w-full">
+                    <button id="btn-restart" class="col-span-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl shadow-sm transition-all active:scale-95 flex flex-col sm:flex-row justify-center items-center gap-1 disabled:opacity-50">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 sm:w-5 sm:h-5"></i> <span class="text-xs sm:text-base whitespace-nowrap">重來</span>
+                    </button>
+                    <button id="btn-prev-step" class="col-span-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl shadow-sm transition-all active:scale-95 flex flex-col sm:flex-row justify-center items-center gap-1 disabled:opacity-50">
+                        <i data-lucide="arrow-left" class="w-4 h-4 sm:w-5 sm:h-5"></i> <span class="text-xs sm:text-base whitespace-nowrap">上一步</span>
+                    </button>
+                    <button id="btn-next-step" class="col-span-2 w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 text-lg sm:text-xl rounded-xl shadow-md transition-all active:scale-95 flex justify-center items-center gap-2 disabled:opacity-50">
+                        下一步 <i data-lucide="arrow-right" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sidebar / History -->
+        <div class="bg-white rounded-2xl shadow-sm border border-sky-100 p-6 flex flex-col h-full max-h-[800px]">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-slate-700 flex items-center gap-2">
+                    解題步驟
+                </h2>
+                <button id="btn-undo" class="text-slate-400 hover:text-sky-500 transition-colors disabled:opacity-50 flex items-center gap-1 text-sm font-medium bg-slate-50 px-2 py-1 rounded-md" title="復原上一步" disabled>
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> 復原
+                </button>
+            </div>
+            
+            <div id="history-list" class="flex-1 overflow-y-auto pr-2 space-y-4 pb-10">
+                <!-- History items injected via JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        lucide.createIcons();
+
+        // --- Core Math Utilities ---
+        const gcd = (a, b) => {
+            a = Math.abs(a); b = Math.abs(b);
+            return b === 0 ? a : gcd(b, a % b);
+        };
+        const simplify = (n, d) => {
+            if (d === 0) return { n: 0, d: 1 };
+            let g = gcd(n, d);
+            n = n / g; d = d / g;
+            if (d < 0) { n = -n; d = -d; }
+            return { n, d };
+        };
+        const fAdd = (f1, f2) => simplify(f1.n * f2.d + f2.n * f1.d, f1.d * f2.d);
+        const fSub = (f1, f2) => simplify(f1.n * f2.d - f2.n * f1.d, f1.d * f2.d);
+        const fMul = (f1, f2) => simplify(f1.n * f2.n, f1.d * f2.d);
+        const fDiv = (f1, f2) => simplify(f1.n * f2.d, f1.d * f2.n);
+        const fEval = (f) => f.n / f.d;
+
+        const fAddPreserve = (f1, f2) => {
+            if (f1.n === 0 && f1.d === 1) return f2;
+            if (f2.n === 0 && f2.d === 1) return f1;
+            let res = fAdd(f1, f2);
+            if (f1.isPercent && f2.isPercent) {
+                res.isPercent = true; res.pVal = f1.pVal + f2.pVal; res.n = res.pVal; res.d = 100;
+            } else if ((f1.isDecimal && f2.d === 1) || (f2.isDecimal && f1.d === 1) || (f1.isDecimal && f2.isDecimal)) {
+                res.isDecimal = true; res.decVal = Math.abs(res.n / res.d).toString();
+            }
+            if (f1.displayOp && f2.n === 0) { res.displayOp = f1.displayOp; res.displayDivisor = f1.displayDivisor; }
+            else if (f2.displayOp && f1.n === 0) { res.displayOp = f2.displayOp; res.displayDivisor = f2.displayDivisor; }
+            return res;
+        };
+
+        const fSubPreserve = (f1, f2) => {
+            if (f1.n === 0 && f1.d === 1) {
+                let res2 = { ...f2, n: -f2.n };
+                if (f2.isPercent) res2.pVal = -f2.pVal;
+                return res2;
+            }
+            if (f2.n === 0 && f2.d === 1) return f1;
+            let res = fSub(f1, f2);
+            if (f1.isPercent && f2.isPercent) {
+                res.isPercent = true; res.pVal = f1.pVal - f2.pVal; res.n = res.pVal; res.d = 100;
+            } else if ((f1.isDecimal && f2.d === 1) || (f2.isDecimal && f1.d === 1) || (f1.isDecimal && f2.isDecimal)) {
+                res.isDecimal = true; res.decVal = Math.abs(res.n / res.d).toString();
+            }
+            if (f1.displayOp && f2.n === 0) { res.displayOp = f1.displayOp; res.displayDivisor = f1.displayDivisor; }
+            return res;
+        };
+
+        const fMulPreserve = (f1, f2) => {
+            if (f1.d === 1 && f2.isPercent) return { n: f1.n * f2.n, d: 100, isPercent: true, pVal: f1.n * (f2.pVal !== undefined ? f2.pVal : f2.n) };
+            if (f2.d === 1 && f1.isPercent) return { n: f2.n * f1.n, d: 100, isPercent: true, pVal: f2.n * (f1.pVal !== undefined ? f1.pVal : f1.n) };
+            if (f1.d === 1 && f2.showAsOver100) return { n: f1.n * f2.n, d: 100, showAsOver100: true };
+            if (f2.d === 1 && f1.showAsOver100) return { n: f2.n * f1.n, d: 100, showAsOver100: true };
+            let res = fMul(f1, f2);
+            if ((f1.isDecimal && f2.d === 1 && !f2.isPercent) || (f2.isDecimal && f1.d === 1 && !f1.isPercent) || (f1.isDecimal && f2.isDecimal)) {
+                res.isDecimal = true; res.decVal = Math.abs(res.n / res.d).toString();
+            }
+            if (f1.displayOp && f2.n === 1 && f2.d === 1) { res.displayOp = f1.displayOp; res.displayDivisor = f1.displayDivisor; }
+            else if (f2.displayOp && f1.n === 1 && f1.d === 1) { res.displayOp = f2.displayOp; res.displayDivisor = f2.displayDivisor; }
+            if (f1.isMixed && Math.abs(f2.n) === f2.d) res.isMixed = true;
+            if (f2.isMixed && Math.abs(f1.n) === f1.d) res.isMixed = true;
+            return res;
+        };
+
+        const parseValue = (valStr) => {
+            valStr = valStr.trim();
+            if (!valStr) return null;
+            let isNeg = valStr.startsWith('-');
+            if (isNeg) valStr = valStr.substring(1);
+            let result = { n: 0, d: 1 };
+
+            if (valStr.includes('_')) {
+                let [wholeStr, fracStr] = valStr.split('_');
+                let whole = parseInt(wholeStr);
+                if (isNaN(whole)) return null;
+                let parts = (fracStr||'').split('/');
+                if (parts.length !== 2) return null;
+                let n = parseInt(parts[0]);
+                let d = parseInt(parts[1]);
+                if (isNaN(n) || isNaN(d) || d === 0) return null;
+                
+                let num = whole * d + n;
+                result = { n: num, d: d, isMixed: true };
+                if (isNeg) result.n = -result.n;
+                let simp = simplify(result.n, result.d);
+                simp.isMixed = true; 
+                return simp;
+            } else if (valStr.includes('%')) {
+                let pVal = parseInt(valStr.replace('%', ''));
+                if (isNaN(pVal)) return null;
+                if (isNeg) pVal = -pVal;
+                return { n: pVal, d: 100, isPercent: true, pVal: pVal };
+            } else if (valStr.includes('/')) {
+                let parts = valStr.split('/');
+                if (parts.length !== 2) return null; 
+                result = { n: parseInt(parts[0]), d: parseInt(parts[1]) };
+            } else if (valStr.includes('.')) {
+                let parts = valStr.split('.');
+                let int = parts[0]; let dec = parts[1] || '';
+                let den = Math.pow(10, dec.length);
+                let num = parseInt(int || 0) * den + parseInt(dec || 0);
+                
+                result = { n: num, d: den, isDecimal: true, decVal: Math.abs(num/den).toString() };
+                if (isNeg) result.n = -result.n;
+                return result; 
+            } else {
+                result = { n: parseInt(valStr), d: 1 };
+            }
+            if (isNaN(result.n) || isNaN(result.d) || result.d === 0) return null;
+            if (isNeg) result.n = -result.n;
+            return simplify(result.n, result.d);
+        };
+
+        // --- Math Formatter ---
+        const formatFractionHTML = (f, isCoef = false, showSign = false) => {
+            if (f.n === 0) return showSign ? '' : '0';
+            let isNeg = f.n < 0;
+            let absN = Math.abs(f.n);
+            let d = f.d;
+            let html = '';
+            let signHTML = showSign ? (isNeg ? '<span class="mx-1">-</span>' : '<span class="mx-1">+</span>') : (isNeg ? '<span class="mr-1">-</span>' : '');
+
+            if (f.isDecimal) {
+                let valStr = f.decVal;
+                if (valStr === '1' && isCoef) valStr = '';
+                html = `<span>${valStr}</span>`;
+            } else if (f.isPercent) {
+                let currentPVal = f.pVal !== undefined ? f.pVal : (f.n * 100) / f.d;
+                let valStr = `${Math.abs(currentPVal)}%`;
+                if (valStr === '100%' && isCoef) valStr = '';
+                html = `<span>${valStr}</span>`;
+            } else if (f.showAsOver100) {
+                html = `<math-frac><span>${absN}</span><span>${d}</span></math-frac>`;
+                if (absN === d && isCoef) html = ''; 
+            } else if (d !== 1) {
+                if (f.isMixed || (!isCoef && absN > d && !f.showAsOver100 && !f.isPercent && !f.isDecimal)) {
+                    let whole = Math.floor(absN / d);
+                    let rem = absN % d;
+                    if (rem === 0) {
+                        html = `<span>${whole}</span>`;
+                    } else {
+                        html = `<span class="flex items-center gap-0.5"><span>${whole}</span><math-frac><span>${rem}</span><span>${d}</span></math-frac></span>`;
+                    }
+                } else {
+                    html = `<math-frac><span>${absN}</span><span>${d}</span></math-frac>`;
+                }
+            } else {
+                let valStr = (absN === 1 && isCoef) ? '' : absN.toString();
+                html = `<span>${valStr}</span>`;
+            }
+            return signHTML + html;
+        };
+
+        const sideToMathHTML = (side) => {
+            const { m, x, c } = side;
+            if (x.n === 0 && c.n === 0) return "<span>0</span>";
+
+            let innerHTML = '';
+            if (x.n !== 0) {
+                // 【新增】: 判斷是否為 A ÷ 數值
+                if (x.displayOp === 'div' && c.n === 0 && m.n === 1 && m.d === 1) {
+                    let divStr = formatFractionHTML(x.displayDivisor, false, false);
+                    let signHTML = x.n < 0 ? '<span class="mr-1">-</span>' : '';
+                    innerHTML += `${signHTML}<span class="font-serif italic">A</span><span class="mx-1">÷</span>${divStr}`;
+                } else {
+                    innerHTML += `${formatFractionHTML(x, true, false)}<span class="font-serif italic">A</span>`;
+                }
+            }
+            if (c.n !== 0) {
+                innerHTML += formatFractionHTML(c, false, x.n !== 0);
+            }
+
+            if (m.n !== 1 || m.d !== 1) {
+                let mHTML = formatFractionHTML(m, true, false);
+                return `${mHTML}<span class="mx-1">(</span>${innerHTML}<span class="mx-1">)</span>`;
+            }
+            return innerHTML;
+        };
+
+        const opStepHTML = (eqBefore, opType, opValStr, opReciprocalStr, mode = 'both') => {
+            let leftHTML = sideToMathHTML(eqBefore.left);
+            let rightHTML = sideToMathHTML(eqBefore.right);
+
+            const rOp = (html) => mode === 'both' ? html : '';
+
+            if (opType === 'div_frac_step') {
+                return `
+                    <div class="flex flex-col items-center gap-4 w-full py-2">
+                        <div class="flex items-center justify-center gap-2 w-full">
+                            <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">÷ ${opValStr}</span>
+                            <span>=</span>
+                            <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">${rOp(`÷ ${opValStr}`)}</span>
+                        </div>
+                        <div class="inline-flex items-center justify-center gap-1 text-sm text-slate-500 font-bold bg-slate-200/70 rounded-full px-4 py-1 mx-auto shadow-inner">
+                            <i data-lucide="arrow-down" class="w-4 h-4"></i> 轉換為乘以倒數
+                        </div>
+                        <div class="flex items-center justify-center gap-2 w-full">
+                            <span class="flex items-center">${leftHTML}</span><span class="text-green-600 mx-1 font-bold flex items-center">× ${opReciprocalStr}</span>
+                            <span>=</span>
+                            <span class="flex items-center">${rightHTML}</span><span class="text-green-600 mx-1 font-bold flex items-center">${rOp(`× ${opReciprocalStr}`)}</span>
+                        </div>
+                    </div>`;
+            } else if (opType === 'div') {
+                if (opValStr.includes('math-frac')) {
+                    return `
+                        <div class="flex items-center justify-center gap-2 w-full">
+                            <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">÷ ${opValStr}</span> 
+                            <span>=</span> 
+                            <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">${rOp(`÷ ${opValStr}`)}</span>
+                        </div>`;
+                } else {
+                    return `
+                        <div class="flex items-center justify-center gap-3 w-full">
+                            <math-frac class="text-xl"><span>${leftHTML}</span><span class="text-rose-500 font-bold">${opValStr}</span></math-frac>
+                            <span>=</span>
+                            <math-frac class="text-xl"><span>${rightHTML}</span><span class="text-rose-500 font-bold">${rOp(opValStr)}</span></math-frac>
+                        </div>`;
+                }
+            } else if (opType === 'mul') {
+                return `
+                    <div class="flex items-center justify-center gap-2 w-full">
+                        <span class="flex items-center">${leftHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">× ${opValStr}</span> 
+                        <span>=</span> 
+                        <span class="flex items-center">${rightHTML}</span><span class="text-rose-500 mx-1 font-bold flex items-center">${rOp(`× ${opValStr}`)}</span>
+                    </div>`;
+            } else if (opType === 'add') {
+                return `
+                    <div class="flex items-center justify-center gap-2 w-full">
+                        <span class="flex items-center">${leftHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">+ ${opValStr}</span> 
+                        <span>=</span> 
+                        <span class="flex items-center">${rightHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">${rOp(`+ ${opValStr}`)}</span>
+                    </div>`;
+            } else if (opType === 'sub') {
+                return `
+                    <div class="flex items-center justify-center gap-2 w-full">
+                        <span class="flex items-center">${leftHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">- ${opValStr}</span> 
+                        <span>=</span> 
+                        <span class="flex items-center">${rightHTML}</span><span class="text-sky-500 mx-1 font-bold flex items-center">${rOp(`- ${opValStr}`)}</span>
+                    </div>`;
+            }
+            return '';
+        };
+
+        // --- Visual Scale Renderer ---
+        const renderVisualItems = (side, container) => {
+            container.innerHTML = '';
+            const { m, x, c } = side;
+            
+            if (x.n === 0 && c.n === 0) {
+                container.innerHTML = `<div class="px-3 py-1 bg-white border border-slate-300 rounded text-slate-700 font-bold shadow-sm">0</div>`;
+                return;
+            }
+
+            const isSimpleM = m.n === 1 && m.d === 1;
+            const canDrawX = x.d === 1 && Math.abs(x.n) <= 10 && !x.isPercent && !x.showAsOver100 && !x.isDecimal && !x.displayOp;
+            const canDrawC = c.d === 1 && Math.abs(c.n) <= 10 && !c.isPercent && !c.showAsOver100 && !c.isDecimal;
+
+            const renderX = (frac) => {
+                if (frac.n === 0) return '';
+                if (canDrawX) {
+                    let html = '';
+                    let count = Math.abs(frac.n);
+                    let isNeg = frac.n < 0;
+                    let colorClass = isNeg ? 'bg-rose-400 border-rose-600' : 'bg-blue-400 border-blue-600';
+                    let text = isNeg ? '-A' : 'A';
+                    for(let i=0; i<count; i++) {
+                        html += `<div class="w-8 h-8 ${colorClass} border-2 rounded flex items-center justify-center text-white font-bold shadow-sm">${text}</div>`;
+                    }
+                    return html;
+                } else {
+                    let badgeHTML = sideToMathHTML({m:{n:1,d:1}, x:frac, c:{n:0,d:1}});
+                    return `<div class="px-3 py-1 bg-white border-2 border-blue-300 rounded-lg text-slate-800 font-bold shadow-sm text-lg flex items-center">${badgeHTML}</div>`;
+                }
+            };
+
+            const renderC = (frac) => {
+                if (frac.n === 0) return '';
+                if (canDrawC) {
+                    let html = '';
+                    let count = Math.abs(frac.n);
+                    let isNeg = frac.n < 0;
+                    let colorClass = isNeg ? 'bg-rose-300 border-rose-500' : 'bg-yellow-400 border-yellow-600';
+                    let text = isNeg ? '-1' : '1';
+                    for(let i=0; i<count; i++) {
+                        html += `<div class="w-6 h-6 ${colorClass} border-2 rounded-full flex items-center justify-center text-slate-800 font-bold shadow-sm text-xs">${text}</div>`;
+                    }
+                    return html;
+                } else {
+                    let badgeHTML = formatFractionHTML(frac, false, false);
+                    return `<div class="px-3 py-1 bg-white border-2 border-yellow-400 rounded-lg text-slate-800 font-bold shadow-sm text-lg flex items-center">${badgeHTML}</div>`;
+                }
+            };
+
+            if (isSimpleM) {
+                let html = '';
+                if (x.n !== 0) html += renderX(x);
+                if (c.n !== 0) html += renderC(c);
+                container.innerHTML = html;
+            } else {
+                if (m.d === 1 && Math.abs(m.n) <= 5 && m.n > 0 && !m.isPercent && !m.showAsOver100 && !m.isDecimal) {
+                    let mCount = m.n;
+                    for(let i=0; i<mCount; i++) {
+                        let innerHTML = '';
+                        if (x.n !== 0) innerHTML += renderX(x);
+                        if (c.n !== 0) innerHTML += renderC(c);
+                        container.innerHTML += `<div class="flex gap-1 p-1 border-2 border-dashed border-sky-400 rounded-lg bg-sky-50/50">${innerHTML}</div>`;
+                    }
+                } else {
+                    container.innerHTML = `<div class="px-3 py-1 bg-white border-2 border-sky-200 rounded-lg text-slate-800 font-bold shadow-sm text-lg flex items-center">${sideToMathHTML(side)}</div>`;
+                }
+            }
+        };
+
+        // --- Recursive Parser ---
+        function parseExpression(str) {
+            str = str.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/');
+            let pos = 0;
+
+            function parsePrimary() {
+                if (pos >= str.length) return null;
+                let char = str[pos];
+
+                if (char === '(') {
+                    pos++;
+                    let expr = parseExpr();
+                    if (!expr || pos >= str.length || str[pos] !== ')') return null;
+                    pos++;
+                    return expr;
+                }
+
+                if (char === 'A' || char === 'a') {
+                    pos++;
+                    return { m: {n:1,d:1}, x: {n:1, d:1}, c: {n:0, d:1} };
+                }
+
+                let numStr = '';
+                while (pos < str.length && (/[0-9\.\_\/]/.test(str[pos]))) {
+                    numStr += str[pos];
+                    pos++;
+                }
+                if (pos < str.length && str[pos] === '%') {
+                    numStr += '%';
+                    pos++;
+                }
+
+                if (numStr) {
+                    let val = parseValue(numStr);
+                    if (!val) return null;
+                    return { m: {n:1,d:1}, x: {n:0, d:1}, c: val };
+                }
+
+                if (char === '-') {
+                    pos++;
+                    let next = parsePrimary();
+                    if (!next) return null;
+                    return {
+                        m: {n:1,d:1},
+                        x: fMulPreserve(next.x, {n:-1, d:1}),
+                        c: fMulPreserve(next.c, {n:-1, d:1})
+                    };
+                }
+
+                if (char === '+') {
+                    pos++;
+                    return parsePrimary();
+                }
+                return null;
+            }
+
+            function parseTerm() {
+                let left = parsePrimary();
+                if (!left) return null;
+
+                while (pos < str.length) {
+                    if (str[pos] === '*' || str[pos] === '/') {
+                        let op = str[pos];
+                        pos++;
+                        let right = parsePrimary();
+                        if (!right) return null;
+                        if (op === '*') {
+                            if (left.x.n !== 0 && right.x.n !== 0) return null; 
+                            if (right.x.n !== 0) {
+                                left = { m:{n:1,d:1}, x: fMulPreserve(right.x, left.c), c: fMulPreserve(right.c, left.c) };
+                            } else {
+                                left = { m:{n:1,d:1}, x: fMulPreserve(left.x, right.c), c: fMulPreserve(left.c, right.c) };
+                            }
+                        } else if (op === '/') {
+                            if (right.x.n !== 0 || right.c.n === 0) return null;
+                            
+                            let newX = fDiv(left.x, right.c);
+                            let newC = fDiv(left.c, right.c);
+                            
+                            // 【新增】記憶 A ÷ X 操作，讓畫面呈現為原式 A ÷ X
+                            if (left.x.n === 1 && left.x.d === 1 && left.c.n === 0 && left.m.n === 1 && left.m.d === 1) {
+                                newX.displayOp = 'div';
+                                newX.displayDivisor = { ...right.c };
+                            }
+                            
+                            left = { m:{n:1,d:1}, x: newX, c: newC };
+                        }
+                    } else if (str[pos] === 'A' || str[pos] === 'a' || str[pos] === '(' || /[0-9\.\%\_]/.test(str[pos])) {
+                        let right = parsePrimary();
+                        if (!right) return null;
+                        if (left.x.n !== 0 && right.x.n !== 0) return null;
+                        if (right.x.n !== 0) {
+                            left = { m:{n:1,d:1}, x: fMulPreserve(right.x, left.c), c: fMulPreserve(right.c, left.c) };
+                        } else {
+                            left = { m:{n:1,d:1}, x: fMulPreserve(left.x, right.c), c: fMulPreserve(left.c, right.c) };
+                        }
+                    } else {
+                        break;
+                    }
+                }
+                return left;
+            }
+
+            function parseExpr() {
+                let left = parseTerm();
+                if (!left) return null;
+
+                while (pos < str.length && (str[pos] === '+' || str[pos] === '-')) {
+                    let op = str[pos];
+                    pos++;
+                    let right = parseTerm();
+                    if (!right) return null;
+                    if (op === '+') {
+                        left = { m:{n:1,d:1}, x: fAddPreserve(left.x, right.x), c: fAddPreserve(left.c, right.c) };
+                    } else {
+                        left = { m:{n:1,d:1}, x: fSubPreserve(left.x, right.x), c: fSubPreserve(left.c, right.c) };
+                    }
+                }
+                return left;
+            }
+
+            let result = parseExpr();
+            if (pos < str.length) return null;
+            return result;
+        }
+
+        const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        
+        const generateProblem = (type, steps) => {
+            let left = { m: {n:1,d:1}, x: {n:1,d:1}, c: {n:0,d:1} };
+            let right = { m: {n:1,d:1}, x: {n:0,d:1}, c: {n:0,d:1} };
+            let trueX = { n: 0, d: 1 };
+
+            if (type === 'integer') {
+                trueX = { n: rand(1, 8), d: 1 }; 
+                if (steps === 1) {
+                    let op = ['+', '-', '*', '/'][Math.floor(Math.random() * 4)];
+                    if (op === '+') {
+                        let c = rand(1, 15);
+                        left.c = { n: c, d: 1 }; right.c = { n: trueX.n + c, d: 1 };
+                    } else if (op === '-') {
+                        let c = rand(1, 10);
+                        left.c = { n: -c, d: 1 }; right.c = { n: trueX.n - c, d: 1 };
+                    } else if (op === '*') {
+                        let a = rand(2, 5);
+                        left.x = { n: a, d: 1 }; right.c = { n: trueX.n * a, d: 1 };
+                    } else if (op === '/') {
+                        let a = rand(2, 4);
+                        trueX = { n: a * rand(1, 6), d: 1 };
+                        let newX = { n: 1, d: a };
+                        newX.displayOp = 'div'; newX.displayDivisor = {n:a, d:1};
+                        left.x = newX; right.c = { n: trueX.n / a, d: 1 };
+                    }
+                } else {
+                    if (Math.random() > 0.5) {
+                        let a = rand(2, 4); 
+                        let b = rand(1, 5); 
+                        trueX = { n: rand(1, 6), d: 1 }; 
+                        left.m = { n: a, d: 1 };
+                        left.c = { n: b, d: 1 };
+                        right.c = { n: a * (trueX.n + b), d: 1 };
+                    } else {
+                        let a = rand(2, 4);
+                        let c = rand(1, 10);
+                        trueX = { n: rand(1, 8), d: 1 }; 
+                        left.x = { n: a, d: 1 };
+                        left.c = { n: c, d: 1 };
+                        right.c = { n: a * trueX.n + c, d: 1 };
+                    }
+                }
+            } else if (type === 'decimal') {
+                trueX = { n: rand(11, 59), d: 10 };
+                if (steps === 1) {
+                    let c = { n: rand(11, 49), d: 10 };
+                    left.c = { ...c, isDecimal: true, decVal: (c.n/10).toString() };
+                    let rNum = trueX.n + c.n;
+                    right.c = { n: rNum, d: 10, isDecimal: true, decVal: (rNum/10).toString() };
+                } else {
+                    let a = rand(2, 4);
+                    let c = { n: rand(11, 49), d: 10 };
+                    left.x = { n: a, d: 1 };
+                    left.c = { ...c, isDecimal: true, decVal: (c.n/10).toString() };
+                    let rNum = a * trueX.n + c.n;
+                    right.c = { n: rNum, d: 10, isDecimal: true, decVal: (rNum/10).toString() };
+                }
+            } else if (type === 'fraction') {
+                let den = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
+                trueX = { n: rand(1, den * 2), d: den };
+                if (steps === 1) {
+                    let c = { n: rand(1, den - 1), d: den };
+                    left.c = c;
+                    right.c = fAdd(trueX, c);
+                } else {
+                    let a = { n: rand(2, 4), d: 1 };
+                    let c = { n: rand(1, den - 1), d: den };
+                    left.x = a;
+                    left.c = c;
+                    right.c = fAdd(fMul(a, trueX), c);
+                }
+            } else if (type === 'percentage') {
+                let pVals = [10, 20, 25, 40, 50, 75];
+                let p = pVals[Math.floor(Math.random() * pVals.length)];
+                trueX = { n: rand(1, 10) * 10, d: 1 };
+                let pFrac = { n: p, d: 100, isPercent: true, pVal: p };
+                
+                if (steps === 1) {
+                    if (Math.random() > 0.5) {
+                        left.x = pFrac;
+                        right.c = fMul(pFrac, trueX);
+                    } else {
+                        // 產生 A ÷ p% = ... 題型
+                        let newX = { n: 100, d: p };
+                        newX.displayOp = 'div'; newX.displayDivisor = pFrac;
+                        left.x = newX;
+                        right.c = fDiv(trueX, pFrac);
+                    }
+                } else {
+                    let c = { n: rand(1, 10), d: 1 };
+                    left.x = pFrac;
+                    left.c = c;
+                    right.c = fAdd(fMul(pFrac, trueX), c);
+                }
+            }
+
+            return { left, right, trueX };
+        };
+
+        // --- Application State ---
+        let settings = { type: 'integer', steps: 1 };
+        let equation = { left: { m:{n:1,d:1}, x:{n:0,d:1}, c:{n:0,d:1} }, right: { m:{n:1,d:1}, x:{n:0,d:1}, c:{n:0,d:1} } };
+        let initialEquation = null; 
+        let trueX = { n: 0, d: 1 };
+        let eqHistory = [];
+        let isSolved = false;
+        let tilt = 0;
+        let gameState = 'solve';
+        let kpInput = '';
+        let pendingStep = null;
+        let isFirstLoad = true;
+        let isAnimating = false;
+
+        // --- Core Logic ---
+        function expandSide(side) {
+            if (side.m.n === 1 && side.m.d === 1) return side;
+            return {
+                m: {n:1, d:1},
+                x: fMulPreserve(side.m, side.x),
+                c: fMulPreserve(side.m, side.c),
+                isPercent: side.isPercent,
+                showAsOver100: side.showAsOver100
+            };
+        }
+
+        function determineNextStep() {
+            let left = equation.left;
+            let right = equation.right;
+
+            if (left.m.n===1 && left.m.d===1 && left.x.n===left.x.d && left.c.n===0 && right.x.n===0) return null;
+
+            // 0. Handle Multiplier (Brackets)
+            if (left.m.n !== 1 || left.m.d !== 1) {
+                let val = left.m;
+                let displayVal = formatFractionHTML(val);
+                return {
+                    actionText: `兩邊同時除以 ${displayVal}`,
+                    opType: 'div',
+                    opValStr: displayVal,
+                    opShortHTML: `<span class="flex items-center gap-1">÷ ${displayVal}</span>`,
+                    apply: (mode = 'both') => {
+                        let newLeft = { m: {n:1, d:1}, x: left.x, c: left.c };
+                        let newRight = { m: {n:1, d:1}, x: right.x, c: fDiv(expandSide(right).c, val) };
+                        if (mode === 'left') return { left: newLeft, right: right };
+                        return { left: newLeft, right: newRight };
+                    }
+                };
+            }
+
+            left = expandSide(left);
+            right = expandSide(right);
+
+            // 1. Move variables
+            if (right.x.n !== 0) {
+                let val = right.x;
+                let isSub = val.n > 0;
+                let displayVal = formatFractionHTML({...val, n: Math.abs(val.n)}, true) + "A";
+                
+                return {
+                    actionText: isSub ? `兩邊同時減去 ${displayVal}` : `兩邊同時加上 ${displayVal}`,
+                    opType: isSub ? 'sub' : 'add',
+                    opValStr: displayVal,
+                    opShortHTML: `<span class="flex items-center gap-1">${isSub ? '-' : '+'} ${displayVal}</span>`,
+                    apply: (mode = 'both') => {
+                        let newLeft = { m:{n:1,d:1}, x: fSubPreserve(left.x, val), c: left.c };
+                        let newRight = { m:{n:1,d:1}, x: {n:0,d:1}, c: right.c };
+                        if (mode === 'left') return { left: newLeft, right: right };
+                        return { left: newLeft, right: newRight };
+                    }
+                };
+            }
+
+            // 2. Move constants
+            if (left.c.n !== 0) {
+                let val = left.c;
+                let isSub = val.n > 0;
+                let displayVal = formatFractionHTML({...val, n: Math.abs(val.n)}, false);
+                
+                return {
+                    actionText: isSub ? `兩邊同時減去 ${displayVal}` : `兩邊同時加上 ${displayVal}`,
+                    opType: isSub ? 'sub' : 'add',
+                    opValStr: displayVal,
+                    opShortHTML: `<span class="flex items-center gap-1">${isSub ? '-' : '+'} ${displayVal}</span>`,
+                    apply: (mode = 'both') => {
+                        let newLeft = { m:{n:1,d:1}, x: left.x, c: {n:0, d:1} };
+                        let newRight = { m:{n:1,d:1}, x: right.x, c: fSubPreserve(right.c, val) };
+                        if (mode === 'left') return { left: newLeft, right: right };
+                        return { left: newLeft, right: newRight };
+                    }
+                };
+            }
+
+            // 3. Convert percentages
+            let hasPercent = false;
+            ['left', 'right'].forEach(s => {
+                ['x', 'c'].forEach(t => {
+                    let term = equation[s][t];
+                    if (term && term.isPercent) hasPercent = true;
+                    if (term && term.displayDivisor && term.displayDivisor.isPercent) hasPercent = true;
+                });
+            });
+
+            if (hasPercent) {
+                return {
+                    actionText: "先把百分數化為分數",
+                    opType: 'convert',
+                    opValStr: '',
+                    opShortHTML: null, 
+                    apply: () => {
+                        let newEq = JSON.parse(JSON.stringify(equation)); 
+                        ['left', 'right'].forEach(s => {
+                            ['x', 'c'].forEach(t => {
+                                if (newEq[s][t] && newEq[s][t].isPercent) {
+                                    newEq[s][t].isPercent = false;
+                                    newEq[s][t].showAsOver100 = true; 
+                                }
+                                if (newEq[s][t] && newEq[s][t].displayDivisor && newEq[s][t].displayDivisor.isPercent) {
+                                    newEq[s][t].displayDivisor.isPercent = false;
+                                    newEq[s][t].displayDivisor.showAsOver100 = true;
+                                }
+                            });
+                        });
+                        return newEq;
+                    }
+                };
+            }
+
+            // 4. Convert Mixed fractions
+            let hasMixed = false;
+            ['left', 'right'].forEach(s => {
+                ['x', 'c'].forEach(t => {
+                    let term = equation[s][t];
+                    if (term && term.isMixed) hasMixed = true;
+                    if (term && term.displayDivisor && term.displayDivisor.isMixed) hasMixed = true;
+                });
+            });
+
+            if (hasMixed) {
+                return {
+                    actionText: "先把帶分數化為假分數",
+                    opType: 'convert',
+                    opValStr: '',
+                    opShortHTML: null, 
+                    apply: () => {
+                        let newEq = JSON.parse(JSON.stringify(equation));
+                        ['left', 'right'].forEach(s => {
+                            ['x', 'c'].forEach(t => {
+                                if (newEq[s][t] && newEq[s][t].isMixed) newEq[s][t].isMixed = false;
+                                if (newEq[s][t] && newEq[s][t].displayDivisor && newEq[s][t].displayDivisor.isMixed) newEq[s][t].displayDivisor.isMixed = false;
+                            });
+                        });
+                        return newEq;
+                    }
+                };
+            }
+
+            // 5. Convert Decimals if fraction present
+            let hasDecimal = false;
+            let hasFraction = false;
+            ['left', 'right'].forEach(s => {
+                ['x', 'c'].forEach(t => {
+                    let term = equation[s][t];
+                    if (term && term.n !== 0) {
+                        if (term.isDecimal) hasDecimal = true;
+                        if (term.d !== 1 && !term.isDecimal && !term.isPercent) hasFraction = true;
+                    }
+                    if (term && term.displayDivisor) {
+                        if (term.displayDivisor.isDecimal) hasDecimal = true;
+                        if (term.displayDivisor.d !== 1 && !term.displayDivisor.isDecimal && !term.displayDivisor.isPercent) hasFraction = true;
+                    }
+                });
+            });
+
+            if (hasDecimal && hasFraction) {
+                return {
+                    actionText: "先把小數化為分數",
+                    opType: 'convert',
+                    opValStr: '',
+                    opShortHTML: null, 
+                    apply: () => {
+                        let newEq = JSON.parse(JSON.stringify(equation));
+                        ['left', 'right'].forEach(s => {
+                            ['x', 'c'].forEach(t => {
+                                if (newEq[s][t] && newEq[s][t].isDecimal) {
+                                    newEq[s][t].isDecimal = false;
+                                    let simp = simplify(newEq[s][t].n, newEq[s][t].d);
+                                    newEq[s][t].n = simp.n; newEq[s][t].d = simp.d;
+                                }
+                                if (newEq[s][t] && newEq[s][t].displayDivisor && newEq[s][t].displayDivisor.isDecimal) {
+                                    newEq[s][t].displayDivisor.isDecimal = false;
+                                    let simp = simplify(newEq[s][t].displayDivisor.n, newEq[s][t].displayDivisor.d);
+                                    newEq[s][t].displayDivisor.n = simp.n; newEq[s][t].displayDivisor.d = simp.d;
+                                }
+                            });
+                        });
+                        return newEq;
+                    }
+                };
+            }
+
+            // 6. Isolate A (A ÷ X -> A × 1/X)
+            if (left.x.n !== left.x.d || left.x.n < 0 || left.x.showAsOver100 || left.x.isDecimal || left.x.displayOp === 'div') {
+                let val = left.x;
+
+                // 【新增】如果它是 displayOp === 'div'，代表它是 A ÷ X，解法是兩邊同乘以 X
+                if (val.displayOp === 'div') {
+                    let divisor = val.displayDivisor;
+                    let displayHTML = formatFractionHTML(divisor, false, false);
+                    let isNeg = val.n < 0;
+                    
+                    let actionText = isNeg ? `兩邊同時乘以 -${displayHTML}` : `兩邊同時乘以 ${displayHTML}`;
+                    let opValStr = isNeg ? `(<span class="mx-1">-</span>${displayHTML})` : displayHTML;
+                    let opShortStr = isNeg ? `(-${displayHTML})` : displayHTML;
+
+                    return {
+                        actionText: actionText,
+                        opType: 'mul', 
+                        opValStr: opValStr,
+                        opReciprocalStr: null,
+                        opShortHTML: `<span class="flex items-center gap-1">× ${opShortStr}</span>`, 
+                        apply: (mode = 'both') => {
+                            let newLeft = { m:{n:1,d:1}, x: {n:1, d:1}, c: {n:0, d:1} };
+                            let mulFactor = { ...divisor };
+                            if (isNeg) mulFactor.n = -mulFactor.n;
+
+                            let newRight = { m:{n:1,d:1}, x: {n:0, d:1}, c: fMulPreserve(right.c, mulFactor) };
+                            if (mode === 'left') return { left: newLeft, right: right };
+                            return { left: newLeft, right: newRight };
+                        }
+                    };
+                }
+                
+                if ((val.d !== 1 && !val.isDecimal) || val.showAsOver100) {
+                    let displayHTML = formatFractionHTML({...val, n: Math.abs(val.n)}, false, false);
+                    let reciprocalHTML = formatFractionHTML({n: val.d, d: Math.abs(val.n)}, false, false);
+                    let isNeg = val.n < 0;
+                    
+                    let actionText = isNeg ? `兩邊同時除以 -${displayHTML}` : `兩邊同時除以 ${displayHTML}`;
+                    let opValStr = isNeg ? `(<span class="mx-1">-</span>${displayHTML})` : displayHTML;
+                    let opShortStr = isNeg ? `(-${displayHTML})` : displayHTML;
+                    let opReciprocalStr = isNeg ? `(<span class="mx-1">-</span>${reciprocalHTML})` : reciprocalHTML;
+
+                    return {
+                        actionText: actionText,
+                        opType: 'div_frac_step',
+                        opValStr: opValStr,
+                        opReciprocalStr: opReciprocalStr,
+                        opShortHTML: `<span class="flex items-center gap-1">÷ ${opShortStr}</span>`, 
+                        apply: (mode = 'both') => {
+                            let newLeft = { m:{n:1,d:1}, x: {n:1, d:1}, c: {n:0, d:1} };
+                            let newRight = { m:{n:1,d:1}, x: {n:0, d:1}, c: fDiv(right.c, val) };
+                            if (mode === 'left') return { left: newLeft, right: right };
+                            return { left: newLeft, right: newRight };
+                        }
+                    };
+                } else {
+                    let displayVal = formatFractionHTML({...val, n: Math.abs(val.n)}, false, false);
+                    if (!displayVal || displayVal.includes('span></span')) displayVal = '1';
+                    
+                    let isNeg = val.n < 0;
+                    let actionText = isNeg ? `兩邊同時除以 -${displayVal}` : `兩邊同時除以 ${displayVal}`;
+                    let opValStr = isNeg ? `(<span class="mx-1">-</span>${displayVal})` : displayVal;
+                    let opShortStr = isNeg ? `(-${displayVal})` : displayVal;
+
+                    return {
+                        actionText: actionText,
+                        opType: 'div',
+                        opValStr: opValStr,
+                        opShortHTML: `<span class="flex items-center gap-1">÷ ${opShortStr}</span>`, 
+                        apply: (mode = 'both') => {
+                            let newLeft = { m:{n:1,d:1}, x: {n:1, d:1}, c: {n:0, d:1} };
+                            let newRight = { m:{n:1,d:1}, x: {n:0, d:1}, c: fDiv(right.c, val) };
+                            if (mode === 'left') return { left: newLeft, right: right };
+                            return { left: newLeft, right: newRight };
+                        }
+                    };
+                }
+            }
+            return null;
+        }
+
+        function handleNextStep() {
+            if (!pendingStep || isAnimating) return;
+            const chkBothSides = document.getElementById('chk-both-sides');
+            
+            let mode = 'both';
+            let isAction = pendingStep.opType !== 'convert';
+
+            if (isAction && !chkBothSides.checked) {
+                mode = 'left';
+            }
+
+            if (pendingStep.opShortHTML) {
+                isAnimating = true;
+                const lAction = document.getElementById('left-pan-action');
+                const rAction = document.getElementById('right-pan-action');
+
+                lAction.innerHTML = pendingStep.opShortHTML;
+                rAction.innerHTML = mode === 'both' ? pendingStep.opShortHTML : ''; 
+
+                lAction.classList.remove('opacity-0', 'translate-y-4');
+                rAction.classList.remove('opacity-0', 'translate-y-4');
+
+                document.getElementById('btn-next-step').disabled = true;
+                document.getElementById('btn-prev-step').disabled = true;
+                document.getElementById('btn-restart').disabled = true;
+                document.getElementById('chk-container').classList.add('opacity-50', 'pointer-events-none');
+
+                setTimeout(() => {
+                    executeNextStep(mode, isAction);
+                }, 1200);
+            } else {
+                executeNextStep(mode, isAction);
+            }
+        }
+
+        function executeNextStep(mode, isAction) {
+            const prevEq = JSON.parse(JSON.stringify(equation));
+            const result = pendingStep.apply(mode);
+            
+            let actText = pendingStep.actionText;
+            if (mode === 'left') {
+                actText += ` <span class="text-rose-500 font-bold ml-2">(錯誤：沒有兩邊同時處理！)</span>`;
+            }
+
+            eqHistory.push({ 
+                eqBefore: prevEq, 
+                opType: pendingStep.opType, 
+                opValStr: pendingStep.opValStr, 
+                opReciprocalStr: pendingStep.opReciprocalStr,
+                actionText: actText,
+                eqAfter: result,
+                mode: mode
+            });
+            equation = result;
+
+            if (isAction) document.getElementById('chk-both-sides').checked = false;
+            isAnimating = false;
+            document.getElementById('chk-container').classList.remove('opacity-50', 'pointer-events-none');
+
+            updateUI();
+        }
+
+        function updateUI() {
+            const lAction = document.getElementById('left-pan-action');
+            const rAction = document.getElementById('right-pan-action');
+            if (lAction && rAction) {
+                lAction.classList.add('opacity-0', 'translate-y-4');
+                rAction.classList.add('opacity-0', 'translate-y-4');
+            }
+
+            let eLeft = expandSide(equation.left);
+            let eRight = expandSide(equation.right);
+            const leftVal = fAdd(fMul(eLeft.x, trueX), eLeft.c);
+            const rightVal = fAdd(fMul(eRight.x, trueX), eRight.c);
+            const diff = fEval(leftVal) - fEval(rightVal);
+
+            if (Math.abs(diff) < 0.0001) {
+                tilt = 0;
+                isSolved = (eLeft.x.n === eLeft.x.d && eLeft.c.n === 0 && eRight.x.n === 0);
+            } else {
+                tilt = diff > 0 ? -1 : 1;
+                isSolved = false;
+            }
+
+            const domEqDisplay = document.getElementById('eq-display');
+            domEqDisplay.innerHTML = `<span class="flex items-center">${sideToMathHTML(equation.left)}</span> <span class="text-sky-400 mx-2">=</span> <span class="flex items-center">${sideToMathHTML(equation.right)}</span>`;
+            
+            renderVisualItems(equation.left, document.getElementById('left-pan-visuals'));
+            renderVisualItems(equation.right, document.getElementById('right-pan-visuals'));
+
+            let deg = tilt * 12;
+            document.getElementById('beam').style.transform = `rotate(${deg}deg)`;
+            document.getElementById('left-string').style.transform = `rotate(${-deg}deg)`;
+            document.getElementById('left-pan').style.transform = `translateX(-50%) rotate(${-deg}deg)`;
+            document.getElementById('right-string').style.transform = `rotate(${-deg}deg)`;
+            document.getElementById('right-pan').style.transform = `translateX(-50%) rotate(${-deg}deg)`;
+
+            const domStatus = document.getElementById('status-message');
+            if (isSolved) {
+                domStatus.innerHTML = `<div class="flex items-center gap-2 text-green-600 font-bold text-xl animate-bounce"><i data-lucide="check-circle-2"></i> 解開了！</div>`;
+            } else if (tilt !== 0) {
+                domStatus.innerHTML = `<div class="flex items-center gap-2 text-rose-500 font-bold text-lg bg-rose-50 px-4 py-2 rounded-full"><i data-lucide="alert-triangle"></i> 天秤傾斜了！</div>`;
+            } else {
+                domStatus.innerHTML = `<div class="flex items-center gap-2 text-sky-500 font-bold text-lg bg-sky-50 px-4 py-2 rounded-full"><i data-lucide="scale"></i> 天秤保持平衡，請繼續解題。</div>`;
+            }
+
+            document.getElementById('btn-undo').disabled = eqHistory.length === 0;
+
+            renderHistory();
+            updatePanels();
+            lucide.createIcons();
+        }
+
+        function updatePanels() {
+            const panelInput = document.getElementById('panel-input');
+            const panelSolve = document.getElementById('panel-solve');
+            const nextStepHint = document.getElementById('next-step-hint');
+            const btnNextStep = document.getElementById('btn-next-step');
+            const btnPrevStep = document.getElementById('btn-prev-step');
+            const btnRestart = document.getElementById('btn-restart');
+            const chkContainer = document.getElementById('chk-container');
+
+            if (gameState === 'input') {
+                panelInput.classList.remove('hidden');
+                panelSolve.classList.add('hidden');
+                document.getElementById('kp-display').innerText = (kpInput || '請輸入方程...').replace(/_/g, ' ');
+            } else {
+                panelInput.classList.add('hidden');
+                panelSolve.classList.remove('hidden');
+                
+                if (tilt !== 0) {
+                    nextStepHint.innerHTML = `<span class="text-rose-600 font-bold text-2xl flex items-center justify-center gap-2"><i data-lucide="alert-triangle"></i> 失去平衡！請按「上一步」復原</span>`;
+                    btnNextStep.disabled = true;
+                    btnNextStep.classList.add('opacity-50', 'cursor-not-allowed');
+                    chkContainer.classList.add('hidden');
+                } else if (isSolved) {
+                    nextStepHint.innerHTML = `<span class="text-green-600 font-bold text-2xl">🎉 解題完成！</span>`;
+                    btnNextStep.disabled = true;
+                    btnNextStep.classList.add('opacity-50', 'cursor-not-allowed');
+                    btnNextStep.innerHTML = '已完成';
+                    chkContainer.classList.add('hidden');
+                    pendingStep = null;
+                } else {
+                    pendingStep = determineNextStep();
+                    if (pendingStep) {
+                        nextStepHint.innerHTML = `建議步驟：<strong class="text-sky-600 flex items-center justify-center gap-2 mt-2 text-2xl">${pendingStep.actionText}</strong>`;
+                        btnNextStep.disabled = false;
+                        btnNextStep.classList.remove('opacity-50', 'cursor-not-allowed');
+                        btnNextStep.innerHTML = `執行下一步 <i data-lucide="arrow-right" class="w-5 h-5 sm:w-6 sm:h-6"></i>`;
+                        
+                        if (pendingStep.opType === 'convert') {
+                            chkContainer.classList.add('hidden');
+                        } else {
+                            chkContainer.classList.remove('hidden');
+                        }
+                    } else {
+                        nextStepHint.innerHTML = `方程式需要手動整理...`;
+                        btnNextStep.disabled = true;
+                        btnNextStep.classList.add('opacity-50', 'cursor-not-allowed');
+                        chkContainer.classList.add('hidden');
+                    }
+                }
+                
+                btnPrevStep.disabled = eqHistory.length === 0;
+                btnRestart.disabled = eqHistory.length === 0;
+            }
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('history-list');
+            let html = '';
+
+            if (initialEquation) {
+                let eqStr = `<span class="flex items-center justify-center gap-2"><span class="flex items-center">${sideToMathHTML(initialEquation.left)}</span> <span class="mx-2">=</span> <span class="flex items-center">${sideToMathHTML(initialEquation.right)}</span></span>`;
+                html += `
+                <div class="bg-sky-50 rounded-xl p-4 border border-sky-200 relative group shadow-sm mb-4">
+                    <div class="text-xs font-bold text-sky-600 mb-2 flex justify-between items-center">
+                        <span class="flex items-center gap-1"><i data-lucide="flag" class="w-4 h-4"></i> 原式</span>
+                    </div>
+                    <div class="text-slate-800 font-bold text-center text-xl mt-2">
+                        ${eqStr}
+                    </div>
+                </div>`;
+            }
+
+            if (eqHistory.length === 0) {
+                html += `<div class="text-slate-400 text-center mt-6 text-sm">請按「下一步」開始解題，或手動操作。</div>`;
+                historyList.innerHTML = html;
+                lucide.createIcons();
+                return;
+            }
+
+            eqHistory.forEach((step, idx) => {
+                let opHTML = '';
+                if (step.opType !== 'convert') {
+                    opHTML = `<div class="text-slate-800 font-medium text-center my-3 text-xl bg-white/50 py-2 rounded">
+                                ${opStepHTML(step.eqBefore, step.opType, step.opValStr, step.opReciprocalStr, step.mode)}
+                              </div>`;
+                }
+                
+                let eqAfterStr = `<span class="flex items-center justify-center gap-2"><span class="flex items-center">${sideToMathHTML(step.eqAfter.left)}</span> <span class="mx-2">=</span> <span class="flex items-center">${sideToMathHTML(step.eqAfter.right)}</span></span>`;
+
+                html += `
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 relative group shadow-sm mb-4">
+                    <div class="text-xs font-bold text-sky-500 mb-2 flex justify-between items-center">
+                        <span class="flex items-center gap-1">步驟 ${idx + 1}: ${step.actionText}</span>
+                    </div>
+                    ${opHTML}
+                    <div class="text-slate-800 font-bold text-center text-xl mt-2">
+                        ${eqAfterStr}
+                    </div>
+                </div>`;
+            });
+
+            historyList.innerHTML = html;
+            historyList.scrollTop = historyList.scrollHeight;
+            lucide.createIcons();
+        }
+
+        function initGame(isManual = false) {
+            if (isAnimating) return; 
+            
+            settings.type = document.getElementById('settings-type').value;
+            settings.steps = parseInt(document.getElementById('settings-steps').value);
+            
+            if (isFirstLoad && !isManual) {
+                equation = { 
+                    left: { m:{n:1,d:1}, x:{n:1,d:1}, c:{n:1,d:1} }, 
+                    right: { m:{n:1,d:1}, x:{n:0,d:1}, c:{n:2,d:1} } 
+                };
+                trueX = { n: 1, d: 1 };
+                isFirstLoad = false;
+            } else {
+                const prob = generateProblem(settings.type, settings.steps);
+                equation = { left: prob.left, right: prob.right };
+                trueX = prob.trueX;
+            }
+            
+            initialEquation = JSON.parse(JSON.stringify(equation)); 
+            eqHistory = [];
+            isSolved = false;
+            tilt = 0;
+            gameState = 'solve';
+            kpInput = '';
+            updateUI();
+        }
+
+        function handleUndo() {
+            if (eqHistory.length === 0 || isAnimating) return; 
+            const previous = eqHistory.pop();
+            equation = previous.eqBefore;
+            updateUI();
+        }
+
+        function handleRestart() {
+            if (!initialEquation || eqHistory.length === 0 || isAnimating) return; 
+            equation = JSON.parse(JSON.stringify(initialEquation)); 
+            eqHistory = []; 
+            updateUI();
+        }
+
+        function handleCustomEquation() {
+            if (isAnimating) return; 
+            const domError = document.getElementById('error-msg');
+            let str = kpInput.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/');
+            let parts = str.split('=');
+            if (parts.length !== 2) {
+                domError.innerText = '方程必須包含一個 "=" 號';
+                domError.classList.remove('hidden');
+                return;
+            }
+            
+            let lhs = parseExpression(parts[0]);
+            let rhs = parseExpression(parts[1]);
+            
+            if (!lhs || !rhs) {
+                domError.innerText = '方程格式有誤，請檢查';
+                domError.classList.remove('hidden');
+                return;
+            }
+
+            let xDiff = fSub(lhs.x, rhs.x);
+            let cDiff = fSub(rhs.c, lhs.c);
+            if (xDiff.n === 0) {
+                domError.innerText = '無效的方程 (A 被抵消了)';
+                domError.classList.remove('hidden');
+                return;
+            }
+            
+            equation = { left: lhs, right: rhs };
+            initialEquation = JSON.parse(JSON.stringify(equation)); 
+            trueX = fDiv(cDiff, xDiff);
+            eqHistory = [];
+            gameState = 'solve';
+            kpInput = '';
+            domError.classList.add('hidden');
+            updateUI();
+        }
+
+        // --- Event Listeners ---
+        document.getElementById('btn-generate').addEventListener('click', () => initGame(true));
+        document.getElementById('btn-mode-input').addEventListener('click', () => { gameState = 'input'; kpInput = ''; updateUI(); });
+        document.getElementById('settings-type').addEventListener('change', () => initGame(true));
+        document.getElementById('settings-steps').addEventListener('change', () => initGame(true));
+        document.getElementById('btn-apply-custom').addEventListener('click', handleCustomEquation);
+        document.getElementById('btn-next-step').addEventListener('click', handleNextStep);
+        document.getElementById('btn-prev-step').addEventListener('click', handleUndo);
+        document.getElementById('btn-restart').addEventListener('click', handleRestart);
+        document.getElementById('btn-undo').addEventListener('click', handleUndo);
+
+        document.querySelectorAll('.kp-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                let val = e.target.closest('button').dataset.val;
+                document.getElementById('error-msg').classList.add('hidden');
+                if (val === 'C') kpInput = '';
+                else if (val === 'DEL') kpInput = kpInput.slice(0, -1);
+                else kpInput += val;
+                updatePanels();
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const keyMap = {
+                'Enter': '=', 'Backspace': 'DEL', 'Escape': 'C',
+                '*': '*', '/': '÷', '+': '+', '-': '-', '=': '=',
+                'a': 'A', 'A': 'A', '.': '.', '%': '%', '(': '(', ')': ')',
+                ' ': '_' 
+            };
+            if (/[0-9]/.test(e.key)) keyMap[e.key] = e.key;
+            
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (gameState === 'input') {
+                    document.getElementById('btn-apply-custom').click();
+                } else if (gameState === 'solve' && !document.getElementById('btn-next-step').disabled) {
+                    document.getElementById('btn-next-step').click();
+                }
+                return;
+            }
+
+            if (gameState === 'input') {
+                let mappedVal = keyMap[e.key];
+                if (mappedVal) {
+                    const btn = document.querySelector(`[data-val="${mappedVal}"]`);
+                    if (btn && !btn.classList.contains('cursor-not-allowed')) {
+                        e.preventDefault();
+                        btn.click();
+                    }
+                }
+            }
+        });
+
+        initGame();
+    </script>
+</body>
+</html>
